@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>零售银行经营与风控大屏 · 2026H1 教学模拟</title>
+<style>
+:root{
+  --bg:#060b16; --panel:rgba(13,24,43,.86); --line:rgba(96,146,224,.18);
+  --txt:#e8f1ff; --muted:#8198bf; --cyan:#22d3ee; --blue:#3b82f6;
+  --gold:#f5c451; --red:#ff5d73; --green:#42e6a4; --purple:#a78bfa; --orange:#ff9f5a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:
+    radial-gradient(1100px 620px at 12% -12%, rgba(34,211,238,.13), transparent 62%),
+    radial-gradient(980px 560px at 92% -4%, rgba(59,130,246,.16), transparent 58%),
+    radial-gradient(900px 600px at 50% 110%, rgba(167,139,250,.08), transparent 65%),
+    var(--bg);
+  color:var(--txt);
+  font:13px/1.55 "HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  padding:0 0 24px;
+  overflow-x:hidden;
+}
+.bg-grid{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(96,146,224,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(96,146,224,.05) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(circle at 50% 20%,#000 20%,transparent 78%);
+}
+.wrap{position:relative;z-index:1;max-width:1680px;margin:0 auto;padding:18px 22px 0}
+
+/* ---------- 顶部 ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:6px 2px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(145deg,rgba(34,211,238,.24),rgba(59,130,246,.18));
+  border:1px solid rgba(34,211,238,.4);color:var(--cyan);font-weight:800;letter-spacing:.5px;
+  box-shadow:0 0 26px rgba(34,211,238,.2),inset 0 0 18px rgba(34,211,238,.08)
+}
+h1{font-size:26px;letter-spacing:3px;font-weight:800;background:linear-gradient(90deg,#fff,#bfe9ff 56%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12px;letter-spacing:1px;margin-top:2px}
+.head-right{display:flex;align-items:center;gap:12px;text-align:right}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid rgba(66,230,164,.32);color:var(--green);font-size:11px;letter-spacing:1px;background:rgba(66,230,164,.06);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.8s infinite}
+.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;letter-spacing:.5px;white-space:nowrap}
+.clock b{color:var(--txt);font-weight:600}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:14px 0 12px;min-width:0}
+.kpi{
+  position:relative;overflow:hidden;min-width:0;padding:14px 16px 13px;border-radius:14px;
+  background:linear-gradient(165deg,rgba(18,34,61,.92),rgba(9,18,34,.94));
+  border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);
+  animation:rise .55s ease both;animation-delay:var(--d,0s)
+}
+.kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent,var(--cyan)),transparent);opacity:.85}
+.kpi-top{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;letter-spacing:1px}
+.kpi-top .dot{width:6px;height:6px;border-radius:50%;background:var(--accent,var(--cyan));box-shadow:0 0 9px var(--accent,var(--cyan))}
+.kpi-val{font-size:29px;font-weight:800;letter-spacing:.5px;margin:5px 0 1px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 24px rgba(34,211,238,.18)}
+.kpi-val small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi-sub{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 栅格 ---------- */
+.main{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.main>.panel{min-width:0}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}
+.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}
+.panel{
+  position:relative;overflow:hidden;min-width:0;padding:13px 14px 12px;border-radius:14px;
+  background:linear-gradient(170deg,rgba(17,31,54,.9),rgba(8,17,32,.92));
+  border:1px solid var(--line);
+  box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.035);
+  animation:rise .6s ease both;animation-delay:var(--d,0s)
+}
+.panel::before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),transparent)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ph-l{display:flex;align-items:center;gap:8px;min-width:0}
+.ph-bar{width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--cyan),var(--blue));box-shadow:0 0 10px rgba(34,211,238,.55)}
+.ph h2{font-size:14px;letter-spacing:1.2px;font-weight:700;white-space:nowrap}
+.ph-en{color:#4e678f;font-size:9px;letter-spacing:1.6px;font-weight:600;white-space:nowrap}
+.ph-r{color:var(--muted);font-size:11px;white-space:nowrap}
+.lg{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.i-cyan{background:var(--cyan)}.i-gold{background:var(--gold)}.i-red{background:var(--red)}.i-green{background:var(--green)}
+
+/* ---------- 通用条 ---------- */
+.track{height:8px;border-radius:6px;background:rgba(96,146,224,.13);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.track.gold i{background:linear-gradient(90deg,#b7791f,var(--gold))}
+.track.red i{background:linear-gradient(90deg,#a3293d,var(--red))}
+.track.green i{background:linear-gradient(90deg,#1b8f66,var(--green))}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 六城 ---------- */
+.city-row{padding:5px 0 6px;border-bottom:1px dashed rgba(96,146,224,.1)}
+.city-row:last-child{border-bottom:none}
+.city-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.city-head b{font-size:13px;letter-spacing:1px}
+.city-head span{font-size:12px;color:var(--cyan);font-weight:700;font-variant-numeric:tabular-nums}
+.city-row .track{margin:4px 0 3px;height:6px}
+.city-sub{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px}
+.city-sub b{color:var(--gold);font-weight:600}
+
+/* ---------- 商户 ---------- */
+.donut-wrap{display:flex;align-items:center;gap:8px}
+.donut-legend{flex:1;min-width:0}
+.dl-row{display:flex;align-items:center;gap:7px;font-size:11px;padding:2.5px 0}
+.dl-row .sw{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.dl-row .nm{color:var(--muted);width:30px;flex:0 0 auto}
+.dl-row .ct{margin-left:auto;color:var(--txt);font-variant-numeric:tabular-nums;font-weight:600}
+.dl-row .pc{color:#5f769c;width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 渠道 ---------- */
+.ch-row{padding:5px 0}
+.ch-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+.ch-head b{letter-spacing:1px}
+.ch-head span{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.ch-head em{font-style:normal;color:var(--cyan);font-weight:700;margin-left:6px}
+.ch-row .track{height:7px;margin:4px 0 3px}
+.ch-sub{color:#5f769c;font-size:10.5px}
+
+/* ---------- 客群热力 ---------- */
+.heat{display:grid;grid-template-columns:52px repeat(5,1fr) 40px;gap:4px;font-size:11px}
+.heat .hc{color:var(--muted);text-align:center;font-size:10px;letter-spacing:.5px;padding:1px 0}
+.heat .hr{color:var(--muted);display:flex;align-items:center;font-size:10.5px}
+.heat .cell{
+  height:34px;border-radius:6px;display:grid;place-items:center;font-weight:700;
+  font-variant-numeric:tabular-nums;border:1px solid transparent;
+  animation:fade .5s ease both;animation-delay:var(--d,0s)
+}
+.heat .cell.zero{color:#41557a}
+.heat .cell.max{border-color:var(--gold);box-shadow:0 0 12px rgba(245,196,81,.35)}
+.heat .tot{color:var(--gold);font-weight:700;display:grid;place-items:center;font-size:11px}
+.heat .tot.col{color:var(--cyan)}
+.heat .corner{font-size:9.5px;color:#4e678f;display:flex;align-items:flex-end;padding-bottom:2px}
+
+/* ---------- 风险 ---------- */
+.risk-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.rtag{border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:11px;color:var(--muted);background:rgba(96,146,224,.05)}
+.rtag b{font-size:15px;color:var(--txt);font-variant-numeric:tabular-nums;margin:0 3px}
+.rtag.red b{color:var(--red)}
+.risk-row{display:grid;grid-template-columns:34px 1fr 62px;align-items:center;gap:8px;padding:4px 0;font-size:11px}
+.risk-row .nm{color:var(--muted)}
+.risk-row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);font-weight:600}
+.risk-row .v span{color:#5f769c;font-weight:400;margin-left:4px}
+.risk-note{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(96,146,224,.14);color:var(--muted);font-size:10.5px;line-height:1.6}
+.risk-note b{color:var(--gold)}
+
+/* ---------- 共现 ---------- */
+.coo{display:grid;grid-template-columns:48px repeat(6,1fr);gap:5px;font-size:11px}
+.coo .ch{color:var(--muted);text-align:center;font-size:10.5px;display:grid;place-items:center}
+.coo .rh{color:var(--muted);display:flex;align-items:center;font-size:10.5px;justify-content:flex-end;padding-right:4px}
+.coo .c{height:36px;border-radius:6px;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums;animation:fade .5s ease both;animation-delay:var(--d,0s)}
+.coo .c.diag{border:1px solid rgba(245,196,81,.65);color:#fff;box-shadow:inset 0 0 14px rgba(245,196,81,.16)}
+.coo .c.hot{outline:1px solid rgba(34,211,238,.55)}
+.coo-foot{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(96,146,224,.14);color:var(--muted);font-size:10.5px;line-height:1.7}
+.coo-foot b{color:var(--cyan)}
+.coo-foot em{font-style:normal;color:var(--gold)}
+
+/* ---------- 规则 ---------- */
+.rules-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rules-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px}
+.rules-wrap th:nth-child(1){width:22px}
+.rules-wrap th:nth-child(3){width:42px}
+.rules-wrap th:nth-child(4){width:44px}
+.rules-wrap th:nth-child(5){width:44px}
+.rules-wrap th{color:#5f769c;font-weight:600;text-align:right;padding:3px 3px 5px;border-bottom:1px solid rgba(96,146,224,.16);font-size:10px;letter-spacing:.5px}
+.rules-wrap th:nth-child(1),.rules-wrap th:nth-child(2){text-align:left}
+.rules-wrap td{padding:4px 3px;border-bottom:1px dashed rgba(96,146,224,.08);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rules-wrap td.rk{color:#41557a;font-size:9.5px;width:18px}
+.rules-wrap td.rule{color:#c7d8f5;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
+.rules-wrap td.n{text-align:right;color:var(--muted)}
+.rules-wrap td.l{text-align:right;font-weight:700}
+.rules-wrap tbody tr:first-child td{background:linear-gradient(90deg,rgba(245,196,81,.07),transparent)}
+
+/* ---------- 大额 ---------- */
+.big-table{width:100%;border-collapse:collapse;font-size:11px}
+.big-table th{color:#5f769c;font-weight:600;text-align:left;padding:4px 5px;border-bottom:1px solid rgba(96,146,224,.16);font-size:10px;letter-spacing:.5px}
+.big-table td{padding:5px;border-bottom:1px dashed rgba(96,146,224,.08);color:#c7d8f5}
+.big-table td.amt{color:var(--gold);font-weight:700;text-align:right}
+.big-table td.num{text-align:right;color:var(--muted)}
+.big-table tr:hover td{background:rgba(34,211,238,.045)}
+.big-table .badge{display:inline-block;padding:0 6px;border-radius:5px;font-size:9.5px;border:1px solid rgba(96,146,224,.2);color:var(--muted)}
+
+/* ---------- 晚间 ---------- */
+.even{display:flex;flex-direction:column;gap:7px}
+.even-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.even-big{padding:9px 10px;border-radius:10px;background:rgba(34,211,238,.055);border:1px solid rgba(34,211,238,.16)}
+.even-big.gold{background:rgba(245,196,81,.05);border-color:rgba(245,196,81,.18)}
+.even-big .v{font-size:27px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.15;text-shadow:0 0 20px rgba(34,211,238,.22)}
+.even-big.gold .v{color:var(--gold);text-shadow:0 0 20px rgba(245,196,81,.2)}
+.even-big .k{font-size:10.5px;color:var(--muted);letter-spacing:.5px}
+.even-line{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+.even-line .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);font-weight:600}
+.even-cmp{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(96,146,224,.05);border:1px solid rgba(96,146,224,.12);font-size:11px;color:var(--muted)}
+.even-cmp b{font-size:17px;color:var(--red);font-variant-numeric:tabular-nums}
+.even-cmp s{text-decoration:none;color:#5f769c}
+.even-note{color:var(--muted);font-size:10.5px;line-height:1.65}
+.even-note b{color:var(--gold)}
+.panel-note{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(96,146,224,.14);color:var(--muted);font-size:10.5px;line-height:1.65}
+.panel-note b{color:var(--gold)}
+.mini-row{display:flex;gap:8px;margin-top:8px}
+.mini{flex:1;min-width:0;padding:6px 8px;border-radius:8px;background:rgba(96,146,224,.055);border:1px solid rgba(96,146,224,.11)}
+.mini .k{font-size:9.5px;color:var(--muted);letter-spacing:.5px}
+.mini .v{font-size:12.5px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
+.mini.gold .v{color:var(--gold)}
+
+/* 业务五题 */
+.biz-head{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}
+.biz-head h2{font-size:14px;letter-spacing:1.2px;font-weight:700}
+.biz-head span{color:#4e678f;font-size:9px;letter-spacing:1.6px;font-weight:600}
+.biz{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.biz-card{
+  position:relative;overflow:hidden;min-width:0;padding:11px 13px 10px;border-radius:12px;
+  background:linear-gradient(165deg,rgba(18,34,61,.92),rgba(9,18,32,.94));
+  border:1px solid var(--line);border-top:2px solid var(--accent,var(--cyan));
+  box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.03);
+  animation:rise .55s ease both;animation-delay:var(--d,0s)
+}
+.biz-card .q{font-size:10px;color:var(--accent,var(--cyan));letter-spacing:1px;font-weight:700}
+.biz-card .big{font-size:22px;font-weight:800;color:#fff;margin:3px 0 1px;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.biz-card .l1{font-size:10.8px;color:#c7d8f5;line-height:1.5}
+.biz-card .l2{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.5}
+.biz-card .ev{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(96,146,224,.14);font-size:9.8px;line-height:1.55;color:#6f87ad}
+.biz-card .ev b{color:var(--gold)}
+
+footer{margin-top:14px;padding:10px 2px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;color:#4e678f;font-size:10.5px;letter-spacing:.4px}
+footer b{color:#7f96bd;font-weight:600}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes grow{from{width:0}}
+
+@media (max-width:1280px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}
+  .rules-wrap{grid-template-columns:1fr}
+  .biz{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  header{align-items:flex-start;flex-direction:column}
+  .head-right{text-align:left}
+  .biz{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">RB</div>
+      <div>
+        <h1>零售银行经营与风控大屏</h1>
+        <div class="sub">RETAIL BANK COCKPIT · 教学模拟数据 · 2026 H1</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="pill"><i></i>静态数据版</span>
+      <div class="clock">数据截至 <b>2026-06-28</b><br><span id="clock">--</span></div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <main class="main">
+
+    <section class="panel c6" style="--d:.04s">
+      <div class="ph">
+        <div class="ph-l"><span class="ph-bar"></span><h2>月度交易趋势</h2><span class="ph-en">MONTHLY TREND</span></div>
+        <div class="lg"><span><i class="i-cyan"></i>笔数</span><span><i class="i-gold"></i>金额</span></div>
+      </div>
+      <div id="trend"></div>
+      <div class="mini-row">
+        <div class="mini"><div class="k">峰值月</div><div class="v">45.51 万 · 3月</div></div>
+        <div class="mini"><div class="k">低点月</div><div class="v">26.71 万 · 4月</div></div>
+        <div class="mini gold"><div class="k">月均</div><div class="v">32.10 万</div></div>
+      </div>
+      <div class="panel-note">H1 合计 <b>1,060</b> 笔 / <b>192.59 万元</b>，季末消费冲量明显。</div>
+    </section>
+
+    <section class="panel c3" style="--d:.08s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>六城分布</h2><span class="ph-en">CITY</span></div><div class="ph-r">按交易笔数</div></div>
+      <div id="city"></div>
+      <div class="panel-note">联名卡目标客群 <b>20</b> 人：大理 6 · 昭通 6 · 昆明 3 · 曲靖 2 · 玉溪 1 · 红河 1 · 未登记 1。六城合计 195 位客户，另有 5 位城市未登记（27 笔 / 3.94 万元）。</div>
+    </section>
+
+    <section class="panel c3" style="--d:.12s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>商户结构</h2><span class="ph-en">MERCHANT</span></div><div class="ph-r">笔数占比</div></div>
+      <div class="donut-wrap"><div id="merchantDonut"></div><div class="donut-legend" id="merchantLegend"></div></div>
+      <div class="mini-row">
+        <div class="mini"><div class="k">笔均最高</div><div class="v">转账 4,083</div></div>
+        <div class="mini gold"><div class="k">次高</div><div class="v">购物 2,496</div></div>
+      </div>
+      <div class="panel-note">超市 + 餐饮合计 <b>50.0%</b> 笔数；超市单类占 <b>28.4%</b>，也是「置信度陷阱」的来源。</div>
+    </section>
+
+    <section class="panel c3" style="--d:.16s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>渠道分布</h2><span class="ph-en">CHANNEL</span></div><div class="ph-r">笔数 / 金额</div></div>
+      <div id="channel"></div>
+      <div class="panel-note">APP 占 <b>29.5%</b> 笔数 / 30.0% 金额，18–22 时贡献 42.5%，主商户为超市 74 / 购物 68 / 娱乐 54；柜台 24.9% 笔数，12–17 时为主（44.7%）。</div>
+    </section>
+
+    <section class="panel c5" style="--d:.2s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>客群画像 · 年龄 × 余额</h2><span class="ph-en">PROFILE</span></div><div class="ph-r">单位：人 · 年龄缺失 8 人</div></div>
+      <div id="profile"></div>
+      <div class="panel-note">20 万+ <b>117</b> 人（58.5%）占余额池 <b>83.2%</b>；其中信贷 59 人（50.4%）、逾期 40 人（34.2%）——高余额 ≠ 高价值。</div>
+    </section>
+
+    <section class="panel c4" style="--d:.24s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>风险侧</h2><span class="ph-en">RISK</span></div><div class="ph-r">非暗桩口径</div></div>
+      <div id="risk"></div>
+    </section>
+
+    <section class="panel c5" style="--d:.28s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>商户共现矩阵</h2><span class="ph-en">CO-OCCURRENCE</span></div><div class="ph-r">客户 = 篮子 · 对称矩阵</div></div>
+      <div id="cooccur"></div>
+      <div class="coo-foot" id="cooFoot"></div>
+    </section>
+
+    <section class="panel c7" style="--d:.32s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>强规则 TOP</h2><span class="ph-en">STRONG RULES</span></div><div class="ph-r" id="ruleMeta"></div></div>
+      <div class="rules-wrap" id="rules"></div>
+    </section>
+
+    <section class="panel c8" style="--d:.36s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>大额交易 TOP10</h2><span class="ph-en">LARGE TRANSACTIONS</span></div><div class="ph-r">金额单位：元</div></div>
+      <div id="large"></div>
+      <div class="panel-note">10 笔全部落在 <b>1–4 时</b>；渠道 网银 7 / APP 3，商户 转账 5 / 购物 5——与晚间小额高频形态相反，大额集中在凌晨线上渠道。</div>
+    </section>
+
+    <section class="panel c4" style="--d:.4s">
+      <div class="ph"><div class="ph-l"><span class="ph-bar"></span><h2>晚间观察卡</h2><span class="ph-en">EVENING WATCH</span></div><div class="ph-r">≥ 19 时</div></div>
+      <div class="even" id="evening"></div>
+    </section>
+
+  </main>
+
+  <div class="biz-head"><span class="ph-bar"></span><h2>业务五题 · 大屏读数</h2><span>BUSINESS Q&amp;A · 每条结论都能在大屏上指到数</span></div>
+  <section class="biz">
+
+    <div class="biz-card" style="--accent:var(--cyan);--d:.02s">
+      <div class="q">Q1 营销 · 联名卡客群</div>
+      <div class="big">20 人</div>
+      <div class="l1">娱乐 + 购物 + 转账三类全接触，占 199 个客户篮子的 10.1%</div>
+      <div class="l2">大理 6 · 昭通 6 · 昆明 3 · 曲靖 2 · 玉溪 1 · 红河 1 · 未登记 1</div>
+      <div class="ev">依据 <b>{娱乐,转账}→{购物}</b> sup 0.1005 / conf 0.6897 / lift 1.3196，23 条强规则之首</div>
+    </div>
+
+    <div class="biz-card" style="--accent:var(--red);--d:.06s">
+      <div class="q">Q2 信贷 · 高风险客户</div>
+      <div class="big">30 人 · 15.0%</div>
+      <div class="l1">其中 22 人是信贷客户（73.3%），30 人全部逾期（100%）</div>
+      <div class="l2">中风险 38 人也全员逾期 → 等级标签 ≠ 逾期事实</div>
+      <div class="ev">低风险 132 人零逾期；高风险均龄 46.9 岁、均余额 <b>26.98 万</b></div>
+    </div>
+
+    <div class="biz-card" style="--accent:var(--orange);--d:.1s">
+      <div class="q">Q3 反欺诈 · 夜间交易</div>
+      <div class="big">26.6%</div>
+      <div class="l1">晚间 ≥19 时 282 笔，金额只占 19.9%，笔均 1,355 vs 全天 1,817</div>
+      <div class="l2">凌晨 0–5 时仅 15 笔，却占金额 22.1%，笔均 2.84 万</div>
+      <div class="ev">大额 TOP10 <b>全部落在 1–4 时</b>：网银 7 / APP 3；转账 5 / 购物 5</div>
+    </div>
+
+    <div class="biz-card" style="--accent:var(--blue);--d:.14s">
+      <div class="q">Q4 渠道 · APP 复盘</div>
+      <div class="big">29.5%</div>
+      <div class="l1">313 笔 / 57.75 万元；18–22 时贡献 42.5%，12–17 时 38.3%</div>
+      <div class="l2">主商户：超市 74 · 购物 68 · 娱乐 54 · 餐饮 53</div>
+      <div class="ev">柜台 264 笔（24.9%）以 12–17 时为主（44.7%），笔均 <b>1,476</b> 元</div>
+    </div>
+
+    <div class="biz-card" style="--accent:var(--green);--d:.18s">
+      <div class="q">Q5 客群 · 20 万+</div>
+      <div class="big">117 人 · 58.5%</div>
+      <div class="l1">占余额池 83.2%；其中信贷 59 人（50.4%）、逾期 40 人（34.2%）</div>
+      <div class="l2">人均余额 35.5 万 vs 全行 24.98 万（+42.3%）</div>
+      <div class="ev">高余额 ≠ 高价值：<b>77 人低风险再推理财</b>，40 位中高风险先做风控</div>
+    </div>
+
+  </section>
+
+  <footer>
+    <span><b>教学虚构数据</b> · 数据源 transactions.csv / bank_customers.csv · 静态快照（未来可切换服务器数据源）</span>
+    <span>暗桩字段 <b>is_fraud / is_default</b> 两列禁读、禁用，未参与任何聚合 · 【教学演示虚构数据，非真实统计】</span>
+  </footer>
+</div>
+
+<script>
+/* ===== 数据：由 transactions.csv / bank_customers.csv 汇总，单文件内联，file:// 直开可用 ===== */
+const DATA = {
+  kpi:{
+    customers:200, txTotal:1060, txAmount:1925901.96, txAvg:1816.89,
+    balanceSum:49969297.97, dateStart:"2026-01-01", dateEnd:"2026-06-28"
+  },
+  monthly:[
+    {m:"2026-01",n:181,a:295555.13},{m:"2026-02",n:165,a:287634.16},
+    {m:"2026-03",n:188,a:455077.89},{m:"2026-04",n:172,a:267123.43},
+    {m:"2026-05",n:178,a:330057.39},{m:"2026-06",n:176,a:290453.96}
+  ],
+  city:[
+    {name:"大理",customers:39,tx:199,avgBal:239870,amount:359753.91},
+    {name:"昭通",customers:32,tx:189,avgBal:276855,amount:393805.53},
+    {name:"玉溪",customers:32,tx:173,avgBal:272736,amount:306333.15},
+    {name:"曲靖",customers:32,tx:166,avgBal:257862,amount:308280.72},
+    {name:"昆明",customers:29,tx:159,avgBal:200350,amount:251038.23},
+    {name:"红河",customers:31,tx:147,avgBal:265494,amount:267310.82}
+  ],
+  merchant:[
+    {name:"超市",n:301,a:444727.24},{name:"餐饮",n:229,a:331110.04},
+    {name:"缴费",n:168,a:222974.11},{name:"购物",n:144,a:359491.79},
+    {name:"娱乐",n:119,a:163354.08},{name:"转账",n:99,a:404244.70}
+  ],
+  channel:[
+    {name:"APP",n:313,a:577455.04},{name:"柜台",n:264,a:389690.88},
+    {name:"网银",n:253,a:619858.08},{name:"ATM",n:230,a:338897.96}
+  ],
+  ageBalance:{
+    ages:["≤25","26-35","36-45","46-55","56+","未登记"],
+    bals:["<5万","5-10万","10-15万","15-20万","20万+"],
+    m:[[5,1,4,4,17],[5,3,2,6,23],[3,4,0,7,12],[4,3,4,1,25],[9,4,3,8,35],[0,0,0,3,5]]
+  },
+  risk:{overdue:68,overdueRatio:0.34,loan:105,
+    levels:[{name:"低",n:132,c:"green"},{name:"中",n:38,c:"gold"},{name:"高",n:30,c:"red"}],
+    overdueByRisk:{"中":38,"高":30}},
+  cooccur:{
+    types:["超市","餐饮","购物","缴费","娱乐","转账"],
+    m:[
+      [153,108,76,77,61,63],
+      [108,140,68,71,58,51],
+      [76,68,104,58,54,46],
+      [77,71,58,103,39,38],
+      [61,58,54,39,83,29],
+      [63,51,46,38,29,79]
+    ]
+  },
+  rules:[
+    {r:"{娱乐,转账}→{购物}",s:0.1005,c:0.6897,l:1.3196},
+    {r:"{娱乐,缴费}→{购物}",s:0.1307,c:0.6667,l:1.2756},
+    {r:"{购物,餐饮}→{娱乐}",s:0.1809,c:0.5294,l:1.2693},
+    {r:"{娱乐}→{购物}",s:0.2714,c:0.6506,l:1.2449},
+    {r:"{购物}→{娱乐}",s:0.2714,c:0.5192,l:1.2449},
+    {r:"{购物,超市}→{娱乐}",s:0.1910,c:0.5000,l:1.1988},
+    {r:"{娱乐,超市}→{购物}",s:0.1910,c:0.6230,l:1.1920},
+    {r:"{娱乐,餐饮}→{购物}",s:0.1809,c:0.6207,l:1.1877},
+    {r:"{娱乐,转账}→{超市}",s:0.1256,c:0.8621,l:1.1213},
+    {r:"{转账}→{购物}",s:0.2312,c:0.5823,l:1.1142},
+    {r:"{购物,餐饮}→{缴费}",s:0.1960,c:0.5735,l:1.1081},
+    {r:"{缴费,转账}→{购物}",s:0.1106,c:0.5789,l:1.1078},
+    {r:"{缴费}→{购物}",s:0.2915,c:0.5631,l:1.0775},
+    {r:"{购物}→{缴费}",s:0.2915,c:0.5577,l:1.0775},
+    {r:"{超市,转账}→{购物}",s:0.1759,c:0.5556,l:1.0630},
+    {r:"{缴费,餐饮}→{购物}",s:0.1960,c:0.5493,l:1.0511},
+    {r:"{转账,餐饮}→{购物}",s:0.1407,c:0.5490,l:1.0505},
+    {r:"{转账}→{超市}",s:0.3166,c:0.7975,l:1.0372},
+    {r:"{娱乐,缴费}→{餐饮}",s:0.1407,c:0.7179,l:1.0205},
+    {r:"{转账,餐饮}→{超市}",s:0.2010,c:0.7843,l:1.0201},
+    {r:"{购物,超市}→{缴费}",s:0.2010,c:0.5263,l:1.0169},
+    {r:"{超市}→{餐饮}",s:0.5427,c:0.7059,l:1.0034},
+    {r:"{餐饮}→{超市}",s:0.5427,c:0.7714,l:1.0034}
+  ],
+  large:[
+    {id:"T0382",cust:"C0020",date:"2026-02-21",hour:2,amt:43690.22,ch:"网银",mt:"转账"},
+    {id:"T0804",cust:"C0098",date:"2026-03-14",hour:3,amt:42191.41,ch:"网银",mt:"转账"},
+    {id:"T0473",cust:"C0094",date:"2026-03-22",hour:1,amt:38813.13,ch:"APP",mt:"购物"},
+    {id:"T0007",cust:"C0085",date:"2026-03-12",hour:3,amt:37924.27,ch:"网银",mt:"转账"},
+    {id:"T0747",cust:"C0048",date:"2026-05-05",hour:3,amt:35442.30,ch:"网银",mt:"购物"},
+    {id:"T0272",cust:"C0096",date:"2026-05-08",hour:4,amt:32081.66,ch:"APP",mt:"购物"},
+    {id:"T0958",cust:"C0057",date:"2026-06-14",hour:2,amt:29145.72,ch:"APP",mt:"购物"},
+    {id:"T0726",cust:"C0142",date:"2026-01-04",hour:4,amt:27107.61,ch:"网银",mt:"转账"},
+    {id:"T0420",cust:"C0093",date:"2026-02-11",hour:1,amt:24521.68,ch:"网银",mt:"转账"},
+    {id:"T0042",cust:"C0083",date:"2026-03-24",hour:3,amt:22528.52,ch:"网银",mt:"购物"}
+  ],
+  evening:{tx:282,ratio:0.266,amount:382204.68,amountRatio:0.1985,avg:1355.34,allAvg:1816.89,
+    early:{tx:15,amount:426359.93,amountRatio:0.2214,avg:28424.00,chApp:6,chWeb:9}}
+};
+
+/* ===== 工具 ===== */
+const nf = (d=0)=>new Intl.NumberFormat('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(v,d=0)=>nf(d).format(v);
+const pct=(v,d=1)=>(v*100).toFixed(d)+'%';
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+/* ===== KPI ===== */
+function renderKpis(){
+  const k=DATA.kpi;
+  const cards=[
+    {label:"客户总数",v:k.customers,d:0,sub:`199 个客户有交易 · 人均余额 ${fmt(k.balanceSum/k.customers/10000,2)} 万`,accent:"var(--cyan)"},
+    {label:"交易总笔数",v:k.txTotal,d:0,sub:`${k.dateStart} ~ ${k.dateEnd} · 日均 ${fmt(k.txTotal/179,1)} 笔`,accent:"var(--blue)"},
+    {label:"交易总额",v:k.txAmount,d:0,sub:`月均 ${fmt(k.txAmount/6/10000,2)} 万元`,accent:"var(--purple)"},
+    {label:"笔均金额",v:k.txAvg,d:2,sub:`最高单笔 ${fmt(43690.22/10000,2)} 万元`,accent:"var(--gold)"},
+    {label:"余额池",v:k.balanceSum,d:0,sub:`人均 ${fmt(k.balanceSum/k.customers/10000,2)} 万元`,accent:"var(--green)"}
+  ];
+  $("kpis").innerHTML=cards.map((c,i)=>`
+    <div class="kpi" style="--accent:${c.accent};--d:${i*0.06}s">
+      <div class="kpi-top"><span class="dot"></span><span>${c.label}</span></div>
+      <div class="kpi-val" data-v="${c.v}" data-d="${c.d}">0</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>`).join('');
+  document.querySelectorAll('.kpi-val').forEach(animateNum);
+}
+function animateNum(el){
+  const target=+el.dataset.v, dec=+el.dataset.d, t0=performance.now(), dur=1000;
+  function tick(t){
+    let p=Math.min(1,(t-t0)/dur); p=1-Math.pow(1-p,3);
+    el.textContent=fmt(target*p,dec);
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ===== 月度趋势（SVG 双轴） ===== */
+function renderTrend(){
+  const W=660,H=236,L=42,R=48,T=20,B=28;
+  const iw=W-L-R, ih=H-T-B, n=DATA.monthly.length;
+  const maxN=Math.ceil(Math.max(...DATA.monthly.map(d=>d.n))/50)*50;
+  const maxA=Math.ceil(Math.max(...DATA.monthly.map(d=>d.a))/150000)*150000;
+  const x=i=>L+(i+0.5)*iw/n;
+  const yN=v=>T+ih-v/maxN*ih;
+  const yA=v=>T+ih-v/maxA*ih;
+  let grid='';
+  for(let g=0;g<=3;g++){
+    const y=T+ih*g/3;
+    grid+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="rgba(96,146,224,.13)" stroke-dasharray="3 4"/>`;
+    grid+=`<text x="${L-8}" y="${y+4}" text-anchor="end" fill="#5f769c" font-size="9.5">${fmt(maxN*(1-g/3))}</text>`;
+    grid+=`<text x="${W-R+8}" y="${y+4}" fill="#5f769c" font-size="9.5">${fmt(maxA*(1-g/3)/10000)}万</text>`;
+  }
+  let bars='', pts=[], labels='';
+  DATA.monthly.forEach((d,i)=>{
+    const bw=28, bx=x(i)-bw/2, by=yN(d.n), bh=T+ih-by;
+    bars+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="url(#gBar)">
+      <title>${d.m}：${fmt(d.n)} 笔</title></rect>`;
+    pts.push(`${x(i)},${yA(d.a)}`);
+    labels+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" fill="#7f96bd" font-size="10">${d.m.slice(5)}月</text>`;
+  });
+  const path=pts.map((p,i)=>(i?'L':'M')+p).join(' ');
+  const dots=DATA.monthly.map((d,i)=>`<circle cx="${x(i)}" cy="${yA(d.a)}" r="3.6" fill="#0b1220" stroke="#f5c451" stroke-width="2">
+      <title>${d.m}：金额 ${fmt(d.a)} 元</title></circle>`).join('');
+  $("trend").innerHTML=`
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:236px;display:block">
+    <defs>
+      <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#22d3ee" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#2563eb" stop-opacity=".35"/>
+      </linearGradient>
+      <linearGradient id="gLine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#f5c451"/><stop offset="1" stop-color="#ff8a5c"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    ${bars}
+    <path d="${path}" fill="none" stroke="url(#gLine)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+    ${labels}
+  </svg>`;
+}
+
+/* ===== 六城 ===== */
+function renderCity(){
+  const max=Math.max(...DATA.city.map(c=>c.tx));
+  $("city").innerHTML=DATA.city.map((c,i)=>`
+    <div class="city-row">
+      <div class="city-head"><b>${String(i+1).padStart(2,'0')} ${c.name}</b><span>${fmt(c.tx)} 笔</span></div>
+      <div class="track"><i data-w="${(c.tx/max*100).toFixed(1)}"></i></div>
+      <div class="city-sub"><span>${c.customers} 位客户</span><span>人均余额 <b>${fmt(c.avgBal/10000,1)} 万</b></span></div>
+    </div>`).join('');
+  growBars($("city"));
+}
+
+/* ===== 商户环形图 ===== */
+function renderMerchant(){
+  const colors=["#22d3ee","#3b82f6","#a78bfa","#f5c451","#42e6a4","#ff9f5a"];
+  const total=sum(DATA.merchant.map(m=>m.n));
+  const R=54, C=2*Math.PI*R;
+  let off=0, segs='';
+  DATA.merchant.forEach((m,i)=>{
+    const len=m.n/total*C;
+    segs+=`<circle cx="75" cy="75" r="${R}" fill="none" stroke="${colors[i]}" stroke-width="20"
+      stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"
+      transform="rotate(-90 75 75)" opacity=".92"><title>${m.name}：${fmt(m.n)} 笔</title></circle>`;
+    off+=len;
+  });
+  $("merchantDonut").innerHTML=`
+    <svg viewBox="0 0 150 150" style="width:142px;height:142px;flex:0 0 auto">
+      <circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(96,146,224,.1)" stroke-width="20"/>
+      ${segs}
+      <text x="75" y="71" text-anchor="middle" fill="#e8f1ff" font-size="19" font-weight="800">${fmt(total)}</text>
+      <text x="75" y="88" text-anchor="middle" fill="#8198bf" font-size="9.5" letter-spacing="1">笔交易</text>
+    </svg>`;
+  $("merchantLegend").innerHTML=DATA.merchant.map((m,i)=>`
+    <div class="dl-row"><span class="sw" style="background:${colors[i]}"></span>
+      <span class="nm">${m.name}</span>
+      <span class="ct">${fmt(m.n)}</span>
+      <span class="pc">${pct(m.n/total,1)}</span>
+    </div>`).join('');
+}
+
+/* ===== 渠道 ===== */
+function renderChannel(){
+  const total=sum(DATA.channel.map(c=>c.n));
+  const max=Math.max(...DATA.channel.map(c=>c.n));
+  $("channel").innerHTML=DATA.channel.map(c=>`
+    <div class="ch-row">
+      <div class="ch-head"><b>${c.name}</b><span>${fmt(c.n)} 笔<em>${pct(c.n/total,1)}</em></span></div>
+      <div class="track"><i data-w="${(c.n/max*100).toFixed(1)}"></i></div>
+      <div class="ch-sub">金额 ${fmt(c.a/10000,2)} 万元</div>
+    </div>`).join('');
+  growBars($("channel"));
+}
+
+/* ===== 年龄 × 余额 ===== */
+function renderProfile(){
+  const {ages,bals,m}=DATA.ageBalance;
+  const max=Math.max(...m.flat());
+  const rowTot=m.map(r=>sum(r));
+  const colTot=bals.map((_,j)=>sum(m.map(r=>r[j])));
+  let html=`<div class="heat"><div class="corner">年龄 \\ 余额</div>`;
+  bals.forEach(b=>html+=`<div class="hc">${b}</div>`);
+  html+=`<div class="hc">合计</div>`;
+  m.forEach((row,i)=>{
+    html+=`<div class="hr">${ages[i]}</div>`;
+    row.forEach((v,j)=>{
+      const a=0.06+v/max*0.78;
+      const cls=v===0?'cell zero':(v===max?'cell max':'cell');
+      html+=`<div class="${cls}" style="background:rgba(34,211,238,${a.toFixed(2)});color:${a>0.5?'#06101f':'#cfe8ff'};--d:${(i*5+j)*0.012}s">${v||'·'}</div>`;
+    });
+    html+=`<div class="tot">${rowTot[i]}</div>`;
+  });
+  html+=`<div class="hr" style="color:#5f769c">合计</div>`;
+  colTot.forEach(v=>html+=`<div class="tot col">${v}</div>`);
+  html+=`<div class="tot" style="color:#fff">${sum(rowTot)}</div></div>`;
+  $("profile").innerHTML=html;
+}
+
+/* ===== 风险 ===== */
+function renderRisk(){
+  const r=DATA.risk, total=sum(r.levels.map(l=>l.n));
+  $("risk").innerHTML=`
+    <div class="risk-tags">
+      <span class="rtag red">逾期客户 <b>${r.overdue}</b> 人 · ${pct(r.overdueRatio,1)}</span>
+      <span class="rtag">信贷客户 <b>${r.loan}</b> 人 · ${pct(r.loan/200,1)}</span>
+    </div>
+    ${r.levels.map(l=>`
+      <div class="risk-row">
+        <span class="nm">${l.name}风险</span>
+        <div class="track ${l.c}"><i data-w="${(l.n/total*100).toFixed(1)}"></i></div>
+        <div class="v">${l.n} 人<span>${pct(l.n/total,1)}</span></div>
+      </div>`).join('')}
+    <div class="risk-note">高风险 30 人<b>全部逾期</b>（100%），其中 22 人是信贷客户（73.3%）；中风险 38 人也全员逾期，低风险 132 人零逾期。<b>等级 ≠ 逾期</b>：等级是分层标签，逾期是还款行为，需结合还款记录与现金流复核。</div>`;
+  growBars($("risk"));
+}
+
+/* ===== 共现矩阵 ===== */
+function renderCooccur(){
+  const {types,m}=DATA.cooccur;
+  const max=Math.max(...m.flat());
+  let html=`<div class="coo"><div class="ch"></div>`;
+  types.forEach(t=>html+=`<div class="ch">${t}</div>`);
+  m.forEach((row,i)=>{
+    html+=`<div class="rh">${types[i]}</div>`;
+    row.forEach((v,j)=>{
+      const a=0.04+v/max*0.82;
+      const cls='c'+(i===j?' diag':'')+(types[i]==='娱乐'&&types[j]==='购物'?' hot':'');
+      html+=`<div class="${cls}" style="background:rgba(${i===j?'245,196,81':'34,211,238'},${a.toFixed(2)});color:${a>0.5?'#06101f':'#d8ecff'};--d:${(i*6+j)*0.012}s">${v}</div>`;
+    });
+  });
+  html+='</div>';
+  $("cooccur").innerHTML=html;
+  const funShop=m[types.indexOf('娱乐')][types.indexOf('购物')];
+  $("cooFoot").innerHTML=`对角线 = 单类客户数（超市 <b>153</b> 人最高）；<b>娱乐 × 购物 = ${funShop}</b> 人，三类全接触（娱乐+购物+转账）<b>20</b> 人 = 10.1%。规则「{娱乐,转账}→{购物}」sup <em>0.1005</em> / conf <em>0.6897</em> / lift <em>1.3196</em>（23 条强规则之首），是联名卡的直接依据。`;
+}
+
+/* ===== 强规则 ===== */
+function renderRules(){
+  const rows=DATA.rules;
+  $("ruleMeta").textContent=`强规则 ${rows.length} / 53 条 · 按 lift 降序`;
+  const half=Math.ceil(rows.length/2);
+  const chunks=[rows.slice(0,half),rows.slice(half)];
+  $("rules").innerHTML=chunks.map((chunk,ci)=>`
+    <table>
+      <thead><tr><th>#</th><th>规则</th><th>sup</th><th>conf</th><th>lift</th></tr></thead>
+      <tbody>${chunk.map((x,i)=>{
+        const rank=ci*half+i+1;
+        const color=x.l>=1.2?'var(--gold)':x.l>=1.1?'var(--cyan)':'var(--green)';
+        return `<tr><td class="rk">${String(rank).padStart(2,'0')}</td><td class="rule">${x.r}</td>
+          <td class="n">${x.s.toFixed(4)}</td><td class="n">${x.c.toFixed(4)}</td>
+          <td class="l" style="color:${color}">${x.l.toFixed(4)}</td></tr>`;
+      }).join('')}</tbody>
+    </table>`).join('');
+}
+
+/* ===== 大额 TOP10 ===== */
+function renderLarge(){
+  $("large").innerHTML=`<table class="big-table">
+    <thead><tr><th>交易号</th><th>客户</th><th>日期</th><th>时</th><th style="text-align:right">金额</th><th>渠道</th><th>商户</th></tr></thead>
+    <tbody>${DATA.large.map(t=>`
+      <tr><td>${t.id}</td><td>${t.cust}</td><td>${t.date}</td><td class="num">${t.hour}</td>
+      <td class="amt">${fmt(t.amt,2)}</td><td><span class="badge">${t.ch}</span></td><td>${t.mt}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* ===== 晚间 ===== */
+function renderEvening(){
+  const e=DATA.evening;
+  const drop=(1-e.avg/e.allAvg)*100;
+  $("evening").innerHTML=`
+    <div class="even-top">
+      <div class="even-big"><div class="v">${pct(e.ratio,1)}</div><div class="k">晚间笔数占比 · ${fmt(e.tx)} 笔</div></div>
+      <div class="even-big gold"><div class="v">${pct(e.amountRatio,1)}</div><div class="k">晚间金额占比 · ${fmt(e.amount/10000,2)} 万</div></div>
+    </div>
+    <div class="even-line"><span>笔数占比</span><div class="track"><i data-w="${(e.ratio*100).toFixed(1)}"></i></div><span class="v">${pct(e.ratio,1)}</span></div>
+    <div class="even-line"><span>金额占比</span><div class="track gold"><i data-w="${(e.amountRatio*100).toFixed(1)}"></i></div><span class="v">${pct(e.amountRatio,1)}</span></div>
+    <div class="even-cmp"><span>晚间笔均 <b>${fmt(e.avg,2)}</b> 元<br><s>全天笔均 ${fmt(e.allAvg,2)} 元</s></span><span style="text-align:right;color:#ff5d73">低 ${drop.toFixed(1)}%</span></div>
+    <div class="even-cmp"><span>凌晨 0–5 时 <b>${e.early.tx}</b> 笔 · 占金额 ${pct(e.early.amountRatio,1)}<br><s>${fmt(e.early.amount/10000,2)} 万元 · 笔均 ${fmt(e.early.avg,0)} 元</s></span><span style="text-align:right;color:#ff9f5a">大额时段</span></div>
+    <div class="even-note">晚间笔数占比高于金额占比 <b>6.8pp</b>，是小额高频；凌晨 1–4 时才放量（大额 TOP10 全在这 4 小时，网银 7 / APP 3）。做反欺诈预警还需设备/IP、收款方与实时名单。</div>`;
+  growBars($("evening"));
+}
+
+/* ===== 进度条生长 ===== */
+function growBars(scope){
+  requestAnimationFrame(()=>{
+    scope.querySelectorAll('.track i').forEach(el=>{el.style.width=(el.dataset.w||0)+'%';});
+  });
+}
+
+/* ===== 时钟 ===== */
+function tickClock(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  $("clock").textContent=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/* ===== 启动 ===== */
+renderKpis();
+renderTrend();
+renderCity();
+renderMerchant();
+renderChannel();
+renderProfile();
+renderRisk();
+renderCooccur();
+renderRules();
+renderLarge();
+renderEvening();
+tickClock();
+setInterval(tickClock,1000);
+</script>
+</body>
+</html>
